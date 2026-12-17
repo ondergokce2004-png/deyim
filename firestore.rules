@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidPuanKaydi(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'rumuz',
+        'ikon',
+        'puan',
+        'dogruSayisi',
+        'yanlisSayisi',
+        'enYuksekSeri',
+        'sureSaniye',
+        'kategori',
+        'gorunur',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'rumuz',
+        'ikon',
+        'puan',
+        'dogruSayisi',
+        'yanlisSayisi',
+        'enYuksekSeri',
+        'sureSaniye',
+        'kategori',
+        'gorunur',
+        'createdAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId.size() >= 1
+      && data.ownerId.size() <= 128
+      && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.ownerId == request.auth.uid
+      && data.rumuz is string
+      && data.rumuz.size() >= 2
+      && data.rumuz.size() <= 32
+      && data.rumuz.matches('^[a-zA-ZçğıöşüÇĞİÖŞÜ0-9 ]+$')
+      && data.ikon is string
+      && data.ikon.size() >= 1
+      && data.ikon.size() <= 16
+      && data.ikon.matches('^[a-z_]+$')
+      && data.puan is int
+      && data.puan >= 0
+      && data.puan <= 5000
+      && data.dogruSayisi is int
+      && data.dogruSayisi >= 0
+      && data.dogruSayisi <= 20
+      && data.yanlisSayisi is int
+      && data.yanlisSayisi >= 0
+      && data.yanlisSayisi <= 20
+      && (data.dogruSayisi + data.yanlisSayisi) <= 20
+      && data.enYuksekSeri is int
+      && data.enYuksekSeri >= 0
+      && data.enYuksekSeri <= 20
+      && data.enYuksekSeri <= data.dogruSayisi
+      && data.sureSaniye is int
+      && data.sureSaniye >= 0
+      && data.sureSaniye <= 3600
+      && data.kategori is string
+      && data.kategori.size() >= 2
+      && data.kategori.size() <= 40
+      && data.gorunur is bool
+      && data.gorunur == true
+      && data.createdAt is timestamp
+      && data.createdAt == request.time;
+    }
+
+    match /puanlar/{puanId} {
+      allow get: if isValidId(puanId) && (
+        existing().gorunur == true ||
+        (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+
+      allow list: if existing().gorunur == true;
+
+      allow create: if isVerified()
+        && isValidId(puanId)
+        && isValidPuanKaydi(incoming());
+
+      allow update: if false;
+
+      allow delete: if isVerified()
+        && isValidId(puanId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

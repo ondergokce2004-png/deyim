@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "PuanKaydi": {
+      "title": "PuanKaydi",
+      "description": "Kişisel veri içermeyen, oyun sonu 20 soruluk deyim oyunu puan sıralaması kaydı",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Kaydı oluşturan doğrulanmış kullanıcının UID kimliği"
+        },
+        "rumuz": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-zA-ZçğıöşüÇĞİÖŞÜ0-9 ]+$",
+          "description": "Kişisel bilgi içermeyen hazır oyun rumuzu"
+        },
+        "ikon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[a-z_]+$",
+          "description": "Oyuncu avatar simgesi anahtarı"
+        },
+        "puan": {
+          "type": "number",
+          "description": "20 soruluk oyundan kazanılan toplam puan (0-5000)"
+        },
+        "dogruSayisi": {
+          "type": "number",
+          "description": "Doğru cevap sayısı (0-20)"
+        },
+        "yanlisSayisi": {
+          "type": "number",
+          "description": "Yanlış cevap sayısı (0-20)"
+        },
+        "enYuksekSeri": {
+          "type": "number",
+          "description": "Oyun boyunca ulaşılan en yüksek doğru seri (0-20)"
+        },
+        "sureSaniye": {
+          "type": "number",
+          "description": "Oyunun tamamlanma süresi (saniye)"
+        },
+        "kategori": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Seçilen oyun kategorisi"
+        },
+        "gorunur": {
+          "type": "boolean",
+          "description": "Sıralamada listelenme durumu"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Sunucu kayıt zaman damgası"
+        }
+      },
+      "required": [
+        "ownerId",
+        "rumuz",
+        "ikon",
+        "puan",
+        "dogruSayisi",
+        "yanlisSayisi",
+        "enYuksekSeri",
+        "sureSaniye",
+        "kategori",
+        "gorunur",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/puanlar/{puanId}": {
+      "schema": {
+        "$ref": "#/entities/PuanKaydi"
+      },
+      "description": "20 soruluk deyim oyunu ortak puanlama sıralaması kayıtları"
+    }
+  }
+}

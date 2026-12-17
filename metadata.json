@@ -1,0 +1,6 @@
+{
+  "name": "Deyim Kartları Stüdyosu",
+  "description": "500 resimli Türkçe deyim kartı, A4 PDF indirme ve 20 soruluk puanlı deyim oyunu stüdyosu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
